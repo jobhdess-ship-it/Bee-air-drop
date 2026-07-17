@@ -108,10 +108,15 @@ export default function App() {
         if (!snap.exists()) {
           // New User Setup
           let initialUsername = `User_${user.uid.substring(0, 6)}`;
+          let startParam = '';
           try {
-            const tgUser = (window as any).Telegram?.WebApp?.initDataUnsafe?.user;
-            if (tgUser && (tgUser.username || tgUser.first_name)) {
-              initialUsername = tgUser.username || tgUser.first_name;
+            const initDataUnsafe = (window as any).Telegram?.WebApp?.initDataUnsafe;
+            if (initDataUnsafe?.user) {
+              const tgUser = initDataUnsafe.user;
+              initialUsername = tgUser.username || tgUser.first_name || initialUsername;
+            }
+            if (initDataUnsafe?.start_param) {
+              startParam = initDataUnsafe.start_param;
             }
           } catch (e) {}
 
@@ -122,11 +127,31 @@ export default function App() {
             referrals: 0,
             lastCheckIn: null,
             walletAddress: '',
+            invitedBy: startParam || null,
             lastSyncTime: new Date().toISOString(),
             createdAt: new Date().toISOString()
           };
           await setDoc(userDocRef, defaultData);
           setUserData(defaultData);
+
+          // Handle referral bonus
+          if (startParam && startParam !== user.uid) {
+            try {
+              // Note: In a production app, we would use a Cloud Function to securely increment the referrer's balance.
+              // We'll update the referrer's document directly here as a placeholder for the preview.
+              const referrerDocRef = doc(db, 'artifacts', appId, 'users', startParam, 'profile', 'data');
+              const referrerSnap = await getDoc(referrerDocRef);
+              if (referrerSnap.exists()) {
+                const referrerData = referrerSnap.data();
+                await updateDoc(referrerDocRef, {
+                  referrals: (referrerData.referrals || 0) + 1,
+                  balance: (referrerData.balance || 0) + 10000
+                });
+              }
+            } catch (err) {
+              console.error("Referral process failed:", err);
+            }
+          }
           setLocalBalance(0);
           balanceRef.current = 0;
           
