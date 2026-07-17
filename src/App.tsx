@@ -708,7 +708,7 @@ function TasksTab({ userData, user, appId, db, onComplete }: any) {
 
 function FrensTab({ userData, user }: any) {
   const [copied, setCopied] = useState(false);
-  const inviteLink = `https://t.me/bee_airdrop_bot?start=${user?.uid || 'guest'}`;
+  const inviteLink = `https://t.me/beeaird_bot?startapp=${user?.uid || 'guest'}`;
 
   const handleCopy = () => {
     try {
