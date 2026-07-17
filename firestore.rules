@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /artifacts/{appId} {
+      match /users/{userId} {
+        match /profile/data {
+          allow read, write: if isSignedIn() && request.auth.uid == userId;
+        }
+        match /withdrawals/{withdrawalId} {
+          allow create, read: if isSignedIn() && request.auth.uid == userId;
+        }
+      }
+
+      match /public/data/leaderboard/{userId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+  }
+}

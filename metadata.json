@@ -1,0 +1,6 @@
+{
+  "name": "Bee Airdrop",
+  "description": "A Tap-to-Earn airdrop game built with React and Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
